@@ -26,10 +26,6 @@ const readBody = req => new Promise((resolve, reject) => {
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
-    if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
-      return fs.createReadStream(path.join(__dirname, 'index.html')).pipe(res);
-    }
     const code = url.searchParams.get('code');
     if (req.method === 'GET' && url.pathname === '/api/events' && okCode(code)) {
       const g = room(code);
@@ -57,6 +53,12 @@ http.createServer(async (req, res) => {
       }
       broadcast(g);
       return json(res, { ok: true });
+    }
+    if ((req.method === 'GET' || req.method === 'HEAD') && !url.pathname.startsWith('/api/')) {
+      // Any other address on the site shows the game.
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      if (req.method === 'HEAD') return res.end();
+      return fs.createReadStream(path.join(__dirname, 'index.html')).pipe(res);
     }
     json(res, { error: 'not found' }, 404);
   } catch (e) {
