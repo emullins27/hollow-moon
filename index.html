@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hollow Moon</title>
+<meta name="claude:search" content="Hollow Moon is a one-night hidden-role party game for 3 to 10 players, each on their own phone. One player hosts and the others join with a four-letter code; everyone gets a secret role like Werewolf, Seer, Robber or Troublemaker, acts at night, then argues and votes. Dark moonlit village look, similar to Werewolf or Mafia social deduction games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1530;--bg2:#18204a;--panel:#1b2350;--line:#2f3a72;--ink:#eee8d8;--mute:#aaa9c4;--moon:#f2e6c4;--acc:#e5534b;--ok:#7fc59a}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 60%);min-height:100vh;color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;max-width:760px;margin:0 auto}
+header b{font:800 20px/1 Fraunces,Georgia,serif;color:var(--moon);letter-spacing:.01em}
+header .sp{flex:1}
+.codechip{font-weight:700;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:0 16px 48px}
+h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:.3em 0 .4em;color:var(--moon)}
+h1{font-size:clamp(32px,8vw,48px)}
+h2{font-size:24px}
+p{margin:.4em 0 .8em}
+.mute{color:var(--mute)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+button{font:600 16px/1.2 Figtree,system-ui,sans-serif;min-height:48px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:#26306a;color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,.hold:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.sel{background:var(--moon);color:#1a1d33;border-color:var(--moon)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.sm{min-height:44px;padding:6px 12px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.grid button{width:100%}
+input{font:600 17px Figtree,system-ui,sans-serif;width:100%;min-height:50px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#0c1128;color:var(--ink)}
+input#cd{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-size:22px}
+label{display:block;font-weight:600;margin:10px 0 6px}
+.hero{position:relative;height:clamp(220px,42vh,360px);margin:0 -16px;overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero h1{position:absolute;left:16px;bottom:6px;margin:0;text-shadow:0 2px 12px #000a}
+.card{--c:#999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border-radius:18px;padding:18px 12px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 38%,#151a3a),#11163a 75%);border:2px solid var(--c);min-height:200px}
+.card svg{width:84px;height:84px;fill:none;stroke:var(--c);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.card b{font:800 26px/1.05 Fraunces,Georgia,serif;color:#fff}
+.card small{color:var(--mute);font-size:14px}
+.card p{font-size:15px;margin:6px 0 0;max-width:34ch}
+.hold{position:relative;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;cursor:pointer;border-radius:18px}
+.hold .back{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:200px;border-radius:18px;border:2px dashed var(--line);background:repeating-linear-gradient(45deg,#1a2250,#1a2250 10px,#1d2656 10px,#1d2656 20px);color:var(--mute);font-weight:600;text-align:center;padding:12px}
+.hold .back svg{width:56px;height:56px;fill:var(--moon);margin-bottom:8px}
+.hold .front{display:none}
+.hold.show .front{display:block}.hold.show .back{display:none}
+.chip{--c:#999;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--c);color:#fff;background:color-mix(in srgb,var(--c) 22%,transparent);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:600;margin:2px 3px 2px 0;white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.plist{list-style:none;padding:0;margin:0}
+.plist li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.plist li:last-child{border:0}
+.plist li span{flex:1}
+.tag{font-size:13px;color:var(--bg);background:var(--moon);border-radius:6px;padding:1px 7px;font-weight:700}
+.tag.r{background:var(--acc);color:#fff}.tag.g{background:var(--ok)}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.deck div{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:12px}
+.deck div span{flex:1;font-weight:600}
+.deck div em{font-style:normal;font-weight:700;width:1.5em;text-align:center}
+.deck svg{width:28px;height:28px;fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.big{font:800 clamp(52px,16vw,88px)/1 Fraunces,Georgia,serif;color:var(--moon);text-align:center;margin:8px 0}
+.info{border-left:4px solid var(--moon);padding:8px 12px;background:#0d1230;border-radius:0 12px 12px 0;margin:10px 0}
+.info strong{color:var(--moon)}
+.status{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mute);margin-top:12px}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--ok)}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+.log{padding-left:20px}.log li{margin:4px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a1430;border:1px solid var(--acc);color:#fff;padding:10px 16px;border-radius:12px;max-width:min(92vw,520px);display:none;z-index:9}
+#msg{color:#ffb3ad;min-height:1.4em;font-weight:600}
+details summary{cursor:pointer;font-weight:700;color:var(--moon);min-height:44px;display:flex;align-items:center}
+.stack3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.foot{margin-top:28px;font-size:14px;color:var(--mute)}
+.foot button{margin-top:6px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}}
+@media(prefers-reduced-motion:no-preference){.twinkle{animation:tw 3s ease-in-out infinite alternate}@keyframes tw{from{opacity:.3}to{opacity:1}}}
+</style>
+</head>
+<body>
+<header><b>Hollow Moon</b><span id="chip"></span><span class="sp"></span><claude-share></claude-share></header>
+<main id="app"><p class="mute" style="padding-top:30vh;text-align:center">Lighting the lanterns…</p></main>
+<div id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- roles ---------- */
+const ROLES={
+ werewolf:{n:'Werewolf',team:'wolf',max:2,c:'#e5534b',d:'Wake with the other Werewolves. If you are the only one, you may look at one center card.'},
+ minion:{n:'Minion',team:'wolf',max:1,c:'#c45a8c',d:'Learn who the Werewolves are. You win with them, even if you are the one who dies.'},
+ mason:{n:'Mason',team:'village',max:2,c:'#d39a55',d:'Wake up and see the other Mason.'},
+ seer:{n:'Seer',team:'village',max:1,c:'#6aa9ee',d:'Look at another player\u2019s card, or at two of the center cards.'},
+ robber:{n:'Robber',team:'village',max:1,c:'#9b86ee',d:'You may swap your card with another player\u2019s card, then look at your new card.'},
+ troublemaker:{n:'Troublemaker',team:'village',max:1,c:'#e8b040',d:'You may swap the cards of two other players without looking at them.'},
+ drunk:{n:'Drunk',team:'village',max:1,c:'#5fbf9f',d:'Swap your card with a center card without looking at your new one.'},
+ insomniac:{n:'Insomniac',team:'village',max:1,c:'#a7bde0',d:'At the end of the night, look at your own card to see if it changed.'},
+ villager:{n:'Villager',team:'village',max:3,c:'#b5bd84',d:'No night action. Help the village find a Werewolf.'},
+ hunter:{n:'Hunter',team:'village',max:1,c:'#86b866',d:'If you die, the player you voted for dies too.'},
+ tanner:{n:'Tanner',team:'tanner',max:1,c:'#b08a66',d:'You hate your job. You win only if you are the one who dies.'}
+};
+const ORDER=Object.keys(ROLES);
+const WAKE=['werewolf','minion','mason','seer','robber','troublemaker','drunk','insomniac'];
+const P=s=>s.split(' ');
+const PRESETS={
+ 3:P('werewolf werewolf seer robber troublemaker villager'),
+ 4:P('werewolf werewolf seer robber troublemaker villager insomniac'),
+ 5:P('werewolf werewolf seer robber troublemaker villager insomniac drunk'),
+ 6:P('werewolf werewolf seer robber troublemaker villager insomniac drunk tanner'),
+ 7:P('werewolf werewolf seer robber troublemaker villager insomniac drunk tanner minion'),
+ 8:P('werewolf werewolf seer robber troublemaker villager insomniac drunk tanner minion hunter'),
+ 9:P('werewolf werewolf seer robber troublemaker villager insomniac drunk tanner minion hunter villager'),
+ 10:P('werewolf werewolf seer robber troublemaker villager insomniac drunk tanner minion hunter mason mason')
+};
+const ICON={
+ werewolf:'<path d="M12 10l12 14h16l12-14-2 24-18 20-18-20z"/><path d="M24 34l4 3M40 34l-4 3M28 46l4 3 4-3"/>',
+ minion:'<path d="M18 12q8 20 2 40M30 10q8 22 2 44M42 12q8 20 2 40"/>',
+ mason:'<path d="M8 16h48v32H8zM8 32h48M24 16v16M40 16v16M16 32v16M32 32v16M48 32v16"/>',
+ seer:'<path d="M6 32q26-24 52 0-26 24-52 0z"/><circle cx="32" cy="32" r="8"/><path d="M32 6v6M14 12l4 5M50 12l-4 5"/>',
+ robber:'<path d="M8 26q24-10 48 0 0 14-12 14-8 0-12-6-4 6-12 6Q8 40 8 26z"/><circle cx="21" cy="30" r="3"/><circle cx="43" cy="30" r="3"/>',
+ troublemaker:'<path d="M12 22h36M40 14l8 8-8 8M52 42H16M24 34l-8 8 8 8"/>',
+ drunk:'<path d="M28 8h8v12q8 6 8 14v20H20V34q0-8 8-14z"/><path d="M20 40h24"/>',
+ insomniac:'<circle cx="32" cy="34" r="20"/><path d="M32 22v12l8 6M22 8l-8 6M42 8l8 6"/>',
+ villager:'<path d="M10 30L32 12l22 18v24H10z"/><path d="M26 54V40h12v14"/>',
+ hunter:'<circle cx="32" cy="32" r="18"/><circle cx="32" cy="32" r="4"/><path d="M32 6v12M32 46v12M6 32h12M46 32h12"/>',
+ tanner:'<path d="M18 56V26q0-14 14-14t14 14v30z"/><path d="M12 56h40M32 24v16M25 30h14"/>'
+};
+const MOONI='<svg viewBox="0 0 64 64"><path d="M40 6a26 26 0 1 0 18 40A22 22 0 0 1 40 6z"/></svg>';
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).split('').reverse().join('');
+const decCache=new Map();
+const dec=s=>{if(!s)return null;if(decCache.has(s))return decCache.get(s);let v=null;try{v=JSON.parse(decodeURIComponent(escape(atob(s.split('').reverse().join('')))))}catch(e){}decCache.set(s,v);return v};
+const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+const rid=(n,abc='abcdefghijkmnpqrstuvwxyz23456789')=>Array.from({length:n},()=>abc[rnd(abc.length)]).join('');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const teamName=r=>({wolf:'Werewolf team',tanner:'On their own',village:'Village team'})[ROLES[r].team];
+const card=(r,desc=true)=>`<div class="card" style="--c:${ROLES[r].c}"><svg viewBox="0 0 64 64" aria-hidden="true">${ICON[r]}</svg><b>${ROLES[r].n}</b><small>${teamName(r)}</small>${desc?`<p>${ROLES[r].d}</p>`:''}</div>`;
+const chip=r=>r?`<span class="chip" style="--c:${ROLES[r].c}"><i></i>${ROLES[r].n}</span>`:'';
+const hold=(r,label)=>`<div class="hold" data-hold tabindex="0" aria-label="Press and hold to see your card"><div class="back">${MOONI}${esc(label)}<br><span style="font-weight:400;font-size:14px">Press and hold to look</span></div><div class="front">${card(r)}</div></div>`;
+const counts=list=>{const m={};list.forEach(r=>m[r]=(m[r]||0)+1);return m};
+const deckChips=list=>{const m=counts(list);return ORDER.filter(r=>m[r]).map(r=>chip(r).replace('</span>',m[r]>1?` \u00d7${m[r]}</span>`:'</span>')).join('')};
+const cn=i=>`center card ${i+1}`;
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',5000)}
+const onErr=e=>{console.error(e);toast('Couldn\u2019t sync with the game. Check your connection. If you can\u2019t save at all, ask the owner to share this page with you so you can interact with it.')};
+function buzz(){try{navigator.vibrate?.(120)}catch(e){}}
+
+/* ---------- identity ---------- */
+const me={pid:'',name:'',code:''};
+const LS='hollowmoon1';
+function saveMe(){try{localStorage.setItem(LS,JSON.stringify(me))}catch(e){}}
+
+/* ---------- stores ---------- */
+function dbStore(db){
+ const g=c=>db.doc('games/'+c),p=(c,id)=>db.doc('games/'+c+'/players/'+id);
+ return{
+  subscribe(c,onG,onP){
+   const u1=g(c).onSnapshot(s=>onG(s.exists?s.data():null),onErr);
+   const u2=db.collection('games/'+c+'/players').onSnapshot(q=>onP(q.docs.map(d=>d.data())),onErr);
+   return()=>{typeof u1=='function'&&u1();typeof u2=='function'&&u2()};
+  },
+  getGame:c=>g(c).get().then(s=>s.exists?s.data():null),
+  setGame:(c,d)=>g(c).set(d),
+  setPlayer:(c,id,d)=>d?p(c,id).set(d):p(c,id).delete()
+ };
+}
+function serverStore(){
+ const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status)});
+ return{
+  subscribe(c,onG,onP){
+   const es=new EventSource('/api/events?code='+encodeURIComponent(c));
+   es.onmessage=e=>{const m=JSON.parse(e.data);onG(m.game);onP(m.players)};
+   return()=>es.close();
+  },
+  getGame:c=>fetch('/api/game?code='+encodeURIComponent(c)).then(r=>r.json()).then(m=>m.game),
+  setGame:(c,d)=>post('/api/game',{code:c,data:d}),
+  setPlayer:(c,id,d)=>post('/api/player',{code:c,pid:id,data:d})
+ };
+}
+let store=null,storeState='connecting';
+let wq=Promise.resolve();
+const W=f=>{wq=wq.then(f).catch(onErr)};
+
+/* ---------- game state ---------- */
+let game=null,players=[],unsub=null,seenSelf=false,joinSent=false,gotPlayers=false;
+let myLocal=null,pending=0; // newest version of my own player doc, writes in flight
+const ui={tm:[],seer:null,home:true};
+const pl=id=>players.find(p=>p.pid===id);
+const nameOf=id=>pl(id)?.name||game?.names?.[id]||'Someone';
+const isHost=()=>!!game&&game.hostId===me.pid;
+const cur=p=>!!p&&!!game&&p.round===game.round;
+const mine=()=>pl(me.pid);
+const dealOf=()=>game&&dec(game.deal);
+const others=d=>d.order.filter(id=>id!==me.pid);
+
+function writeMe(patch){
+ const base=mine();
+ const keep=cur(base)?{action:base.action??null,done:!!base.done,vote:base.vote??null}:{action:null,done:false,vote:null};
+ const d={pid:me.pid,name:me.name,joined:base?.joined||Date.now(),round:game.round,...keep,...patch,v:(myLocal?.v||base?.v||0)+1};
+ myLocal=d;
+ players=[...players.filter(p=>p.pid!==me.pid),d];
+ const code=me.code;pending++;W(()=>store.setPlayer(code,me.pid,d).finally(()=>pending--));
+ render();
+}
+function writeGame(patch){
+ game={...game,...patch,v:(game.v||0)+1};
+ const d=game,code=me.code;W(()=>store.setGame(code,d));
+ render();
+}
+
+function enter(){
+ unsub?.();game=null;players=[];seenSelf=false;joinSent=false;gotPlayers=false;myLocal=null;ui.home=false;
+ const code=me.code;
+ unsub=store.subscribe(code,g=>{
+  if(me.code!==code)return;
+  if(!g){if(game){leaveLocal('The game was closed.')}else{leaveLocal('No game found with that code.')}return}
+  if(game&&g.hostId===me.pid&&game.hostId===me.pid&&(g.v||0)<(game.v||0))return; // stale echo of my own host write
+  const was=game?.phase;game=g;
+  if(was&&was!==g.phase){buzz();ui.tm=[];ui.seer=null}
+  sync();
+ },ps=>{
+  if(me.code!==code)return;
+  const m=ps.find(p=>p.pid===me.pid);
+  if(m)seenSelf=true;
+  if(!m&&seenSelf&&pending===0){players=ps;leaveLocal('You were removed from the game.');return}
+  if(myLocal&&(!m||(m.v||0)<myLocal.v))ps=[...ps.filter(p=>p.pid!==me.pid),myLocal];
+  players=ps;gotPlayers=true;
+  sync();
+ });
+}
+function sync(){
+ if(!game||!gotPlayers){render();return}
+ const m=mine();
+ if(!m&&!joinSent){joinSent=true;writeMe({});return}
+ if(m&&me.name&&m.name!==me.name)writeMe({name:me.name});
+ hostTick();render();
+}
+function leaveLocal(t){unsub?.();unsub=null;game=null;players=[];me.code='';saveMe();ui.home=true;render(true);if(t)setTimeout(()=>msg(t),0)}
+function msg(t){const e=$('#msg');if(e)e.textContent=t;else toast(t)}
+
+/* ---------- host logic ---------- */
+function resolveFinal(d){
+ const f={...d.start},c=[...d.center],acts={};
+ d.order.forEach(id=>{const p=pl(id);acts[id]=cur(p)?p.action:null});
+ const by=r=>d.order.filter(id=>d.start[id]===r);
+ for(const id of by('robber')){const a=acts[id];if(a?.target&&f[a.target]){[f[id],f[a.target]]=[f[a.target],f[id]]}}
+ for(const id of by('troublemaker')){const a=acts[id];if(a?.a&&a?.b&&f[a.a]&&f[a.b]){[f[a.a],f[a.b]]=[f[a.b],f[a.a]]}}
+ for(const id of by('drunk')){const a=acts[id];if(a&&a.center!=null){[f[id],c[a.center]]=[c[a.center],f[id]]}}
+ return{players:f,center:c,acts};
+}
+function tally(d,F){
+ const fr=F.players,votes={},cnt={};
+ d.order.forEach(id=>{const p=pl(id);votes[id]=cur(p)&&p.vote&&d.order.includes(p.vote)?p.vote:null;if(votes[id])cnt[votes[id]]=(cnt[votes[id]]||0)+1});
+ const max=Math.max(0,...Object.values(cnt));
+ const dead=max>1?Object.keys(cnt).filter(k=>cnt[k]===max):[];
+ const shot={};let ch=true;
+ while(ch){ch=false;for(const id of [...dead]){if(fr[id]==='hunter'&&votes[id]&&!dead.includes(votes[id])){dead.push(votes[id]);shot[votes[id]]=id;ch=true}}}
+ const wolves=d.order.filter(id=>fr[id]==='werewolf'),minion=d.order.some(id=>fr[id]==='minion');
+ const tanner=dead.some(id=>fr[id]==='tanner');
+ let village,wolf;
+ if(wolves.length){village=dead.some(id=>fr[id]==='werewolf');wolf=!village&&!tanner}
+ else{village=dead.every(id=>fr[id]==='minion');wolf=minion&&dead.some(id=>fr[id]!=='minion')&&!tanner}
+ const winners=d.order.filter(id=>{const r=fr[id];if(r==='tanner')return dead.includes(id);return ROLES[r].team==='wolf'?wolf:village});
+ return{votes,cnt,dead,shot,village,wolf,tanner,winners,noWolves:!wolves.length};
+}
+function hostTick(){
+ if(!isHost()||!game)return;
+ const ph=game.phase;
+ if(ph==='lobby'){
+  const n=players.length;
+  if(!game.custom&&PRESETS[n]&&game.roles.join()!==PRESETS[n].join())writeGame({roles:PRESETS[n]});
+ }else if(ph==='night'){
+  const d=dealOf();
+  if(d&&d.order.every(id=>{const p=pl(id);return !p||(cur(p)&&p.done)})){
+   writeGame({phase:'day',final:enc(resolveFinal(d)),dayStart:Date.now()});
+  }
+ }else if(ph==='day'){
+  if(Date.now()>=game.dayStart+game.dayLen*1000)writeGame({phase:'vote'});
+ }else if(ph==='vote'){
+  const d=dealOf();
+  if(d&&d.order.every(id=>{const p=pl(id);return !p||(cur(p)&&p.vote)})){
+   const F=dec(game.final);
+   writeGame({phase:'results',results:{deal:d,final:F,t:tally(d,F)}});
+  }
+ }
+}
+function startGame(){
+ const order=shuffle(players.map(p=>p.pid)),deck=shuffle(game.roles),start={},names={};
+ order.forEach((id,i)=>{start[id]=deck[i];names[id]=pl(id).name});
+ writeGame({phase:'night',round:(game.round||0)+1,deal:enc({start,center:deck.slice(order.length),order}),final:null,results:null,dayStart:null,names});
+}
+
+/* ---------- what a player learned ---------- */
+function nightInfo(d,id,a,F){
+ const r=d.start[id],out=[],nm=x=>`<strong>${esc(nameOf(x))}</strong>`;
+ const sameRole=role=>d.order.filter(x=>x!==id&&d.start[x]===role);
+ if(r==='werewolf'){
+  const w=sameRole('werewolf');
+  if(w.length)out.push(`Your fellow Werewolf${w.length>1?'s':''}: ${w.map(nm).join(', ')}.`);
+  else{out.push('You are the only Werewolf.');if(a?.peek!=null)out.push(`You looked at ${cn(a.peek)}: ${chip(d.center[a.peek])}`)}
+ }
+ if(r==='minion'){const w=sameRole('werewolf');out.push(w.length?`The Werewolves are ${w.map(nm).join(' and ')}. They don\u2019t know you\u2019re the Minion.`:'No player is a Werewolf. Both Werewolf cards are in the center or not in play.')}
+ if(r==='mason'){const m=sameRole('mason');out.push(m.length?`The other Mason is ${m.map(nm).join(', ')}.`:'You are the only Mason. The other Mason card is in the center, or not in play.')}
+ if(r==='seer'){
+  if(a?.player)out.push(`${nm(a.player)} has the ${chip(d.start[a.player])} card.`);
+  else if(a?.center)out.push(`${cn(a.center[0])[0].toUpperCase()+cn(a.center[0]).slice(1)} is ${chip(d.center[a.center[0]])} and ${cn(a.center[1])} is ${chip(d.center[a.center[1]])}.`);
+ }
+ if(r==='robber'){
+  if(a?.target)out.push(`You swapped cards with ${nm(a.target)}. You are now the ${chip(d.start[a.target])}.`);
+  else if(a?.skip)out.push('You chose not to rob anyone.');
+ }
+ if(r==='troublemaker'){
+  if(a?.a)out.push(`You swapped the cards of ${nm(a.a)} and ${nm(a.b)}.`);
+  else if(a?.skip)out.push('You chose not to swap anyone.');
+ }
+ if(r==='drunk'&&a?.center!=null)out.push(`You swapped your card with ${cn(a.center)}. You don\u2019t know what you are now.`);
+ if(r==='insomniac'){out.push(F?`At dawn you checked your card. You are now the ${chip(F.players[id])}.`:'At dawn you will see your card again.')}
+ if(!WAKE.includes(r))out.push('You slept through the night.');
+ return out.map(t=>`<div class="info">${t}</div>`).join('');
+}
+
+/* ---------- views ---------- */
+function heroArt(){
+ const stars=Array.from({length:28},(_,i)=>{const x=(i*137)%400,y=(i*53)%120+6,r=i%5?0.9:1.6;return`<circle class="${i%3?'':'twinkle'}" style="animation-delay:${i%7*.4}s" cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`}).join('');
+ const trees=Array.from({length:22},(_,i)=>{const x=i*19-6,h=34+(i*29)%30,y=210-((i*7)%14);return`<path d="M${x} ${y}l10-${h} 10 ${h}z"/>`}).join('');
+ return`<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <defs><radialGradient id="gl"><stop offset="0" stop-color="#f6ecc9" stop-opacity=".5"/><stop offset="1" stop-color="#f6ecc9" stop-opacity="0"/></radialGradient></defs>
+ <rect width="400" height="260" fill="#18204a"/>${stars}
+ <circle cx="296" cy="84" r="110" fill="url(#gl)"/>
+ <circle cx="296" cy="84" r="54" fill="#f2e6c4"/>
+ <circle cx="278" cy="70" r="9" fill="#e2d3a8"/><circle cx="310" cy="100" r="13" fill="#e2d3a8"/><circle cx="316" cy="64" r="5" fill="#e2d3a8"/><circle cx="286" cy="110" r="4" fill="#e2d3a8"/>
+ <path d="M0 190q90-40 200-10t200-14v94H0z" fill="#121838"/>
+ <g fill="#0c1029">${trees}</g>
+ <g fill="#e5534b"><ellipse cx="66" cy="196" rx="2.4" ry="1.4"/><ellipse cx="74" cy="196" rx="2.4" ry="1.4"/><ellipse cx="331" cy="190" rx="2.2" ry="1.3"/><ellipse cx="339" cy="190" rx="2.2" ry="1.3"/></g>
+ <path d="M0 222q100-18 200-4t200-6v48H0z" fill="#0a0d22"/>
+ <g fill="#0a0d22"><path d="M150 222v-22l14-12 14 12v22z"/><path d="M196 222v-28l18-14 18 14v28z"/><path d="M240 222v-18l11-9 11 9v18z"/></g>
+ <g fill="#f3c060"><rect x="160" y="206" width="5" height="6"/><rect x="206" y="200" width="5" height="6"/><rect x="219" y="200" width="5" height="6"/><rect x="249" y="208" width="4" height="5"/></g>
+ </svg>`;
+}
+const RULES=`<details class="panel"><summary>How to play</summary>
+<p>Everyone opens this page on their own phone. One person creates a game and the others join with its code. Each player is dealt one secret card and three more go face down in the center.</p>
+<p><strong>Night.</strong> Everyone looks at their card and does their role\u2019s action on their phone at the same time, then taps <em>I\u2019m done</em>. Every player taps done, even players with no action, so nobody can tell who did something. Actions resolve in the usual order: Werewolves, Minion, Masons, Seer, Robber, Troublemaker, Drunk, Insomniac.</p>
+<p><strong>Day.</strong> Put your phones down and talk. Claim roles, bluff and accuse until the timer runs out.</p>
+<p><strong>Vote.</strong> Everyone votes for one other player. Whoever gets the most votes dies, and ties all die. If nobody gets more than one vote, nobody dies. If the Hunter dies, the player the Hunter voted for dies too.</p>
+<p><strong>Winning.</strong> You are whatever card is in front of you at the <em>end</em> of the night. The village wins if at least one Werewolf dies. The Werewolves and the Minion win if no Werewolf dies. The Tanner wins only by dying, and that stops the Werewolves from winning. If no player is a Werewolf, the village wins only if nobody dies (or only the Minion does).</p>
+<p class="mute">This game runs on the honor system. A determined player could dig the cards out of the browser\u2019s developer tools, so don\u2019t do that.</p></details>`;
+
+function vHome(){
+ return`<div class="hero">${heroArt()}<h1>One night.<br>One vote.</h1></div>
+ <p>A hidden-role party game for 3 to 10 people. Everyone plays on their own phone.</p>
+ <div class="panel">
+  <label for="nm">Your name</label><input id="nm" maxlength="20" autocomplete="nickname" value="${esc(me.name)}" placeholder="e.g. Sam">
+  <div class="row" style="margin-top:14px"><button class="pri" data-act="create" style="flex:1">Create a game</button></div>
+  <label for="cd" style="margin-top:18px">Or join with a code</label>
+  <div class="row"><input id="cd" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD" style="flex:1 1 140px"><button data-act="join" style="flex:1 1 120px">Join</button></div>
+  <p id="msg" role="alert"></p>
+ </div>${RULES}`;
+}
+function vConnecting(){
+ if(storeState==='none')return`<div class="panel"><h2>Can\u2019t reach the game server</h2><p>Multiplayer needs you to be signed in to claude.ai, and the page has to be shared with you so you can interact with it. Ask whoever sent you the link to share it with you.</p></div>`;
+ return`<p class="mute" style="padding-top:25vh;text-align:center">Connecting to the village…${storeState==='slow'?'<br>This is taking a while. Check that you\u2019re signed in to claude.ai.':''}</p>`;
+}
+function vLobby(){
+ const host=isHost(),n=players.length,need=n+3,have=game.roles.length,m=counts(game.roles);
+ const sorted=[...players].sort((a,b)=>(a.joined||0)-(b.joined||0));
+ const ready=n>=3&&n<=10&&have===need;
+ const deck=ORDER.map(r=>`<div><svg viewBox="0 0 64 64" style="stroke:${ROLES[r].c}">${ICON[r]}</svg><span>${ROLES[r].n}</span>${host?`<button class="sm" data-act="rm" data-r="${r}" ${!m[r]?'disabled':''} aria-label="Remove ${ROLES[r].n}">\u2212</button>`:''}<em>${m[r]||0}</em>${host?`<button class="sm" data-act="add" data-r="${r}" ${(m[r]||0)>=ROLES[r].max?'disabled':''} aria-label="Add ${ROLES[r].n}">+</button>`:''}</div>`).join('');
+ return`<h1>Gathering at dusk</h1>
+ <div class="panel" style="text-align:center"><div class="mute">Game code</div><div class="big">${esc(game.code)}</div><div class="mute">Others open this page and join with this code.</div></div>
+ <div class="panel"><h2>Players (${n})</h2><ul class="plist">${sorted.map(p=>`<li><span>${esc(p.name)}${p.pid===me.pid?' <span class="mute">(you)</span>':''}</span>${p.pid===game.hostId?'<span class="tag">Host</span>':''}${host&&p.pid!==me.pid?`<button class="sm" data-act="kick" data-p="${esc(p.pid)}" aria-label="Remove ${esc(p.name)}">Remove</button>`:''}</li>`).join('')}</ul>
+ ${n<3?'<p class="mute">You need at least 3 players.</p>':''}${n>10?'<p class="mute">The game supports up to 10 players.</p>':''}</div>
+ <div class="panel"><h2>Cards in play</h2>
+ <p>${have} of ${need} cards chosen ${have===need?'<span class="tag g">Ready</span>':`<span class="tag r">${have<need?'Add '+(need-have):'Remove '+(have-need)}</span>`}<br><span class="mute">You need one card per player plus three for the center.</span></p>
+ <div class="deck">${deck}</div>
+ ${host&&PRESETS[n]?`<div class="row" style="margin-top:12px"><button class="sm" data-act="preset">Use the suggested set for ${n}</button></div>`:''}
+ </div>
+ <div class="panel"><h2>Day length</h2><div class="row">${host?'<button class="sm" data-act="dl" data-d="-60" aria-label="Shorter">\u2212</button>':''}<strong style="font-size:20px">${game.dayLen/60} min</strong>${host?'<button class="sm" data-act="dl" data-d="60" aria-label="Longer">+</button>':''}</div></div>
+ ${host?`<button class="pri" data-act="start" ${ready?'':'disabled'} style="width:100%;font-size:18px">Deal the cards</button>`:'<p class="status">Waiting for the host to deal the cards…</p>'}
+ ${foot()}`;
+}
+function waitDots(d,f){return`<div class="status"><div class="dots">${d.order.map(id=>`<i class="${f(id)?'on':''}"></i>`).join('')}</div>${d.order.filter(f).length} of ${d.order.length}</div>`}
+function vNight(){
+ const d=dealOf();if(!d)return vConnecting();
+ if(!d.order.includes(me.pid))return vSpectate('night');
+ const r=d.start[me.pid],p=mine(),a=cur(p)?p.action:null,done=cur(p)&&p.done,o=others(d);
+ const pb=(act,id,lab,sel)=>`<button class="${sel?'sel':''}" data-act="${act}" data-p="${esc(id)}">${esc(lab)}</button>`;
+ let act='';
+ if(!done){
+  if(r==='werewolf'&&!d.order.some(x=>x!==me.pid&&d.start[x]==='werewolf')&&a?.peek==null)
+   act=`<p>You may look at one center card:</p><div class="stack3">${[0,1,2].map(i=>`<button data-act="peek" data-i="${i}">Center ${i+1}</button>`).join('')}</div>`;
+  if(r==='seer'&&!a){
+   act=ui.seer==='c'?`<p>Pick two center cards:</p><div class="stack3">${[[0,1],[0,2],[1,2]].map(([x,y])=>`<button data-act="seerC" data-i="${x}${y}">${x+1} and ${y+1}</button>`).join('')}</div><div class="row" style="margin-top:10px"><button class="sm" data-act="seerBack">Back</button></div>`
+   :`<p>Look at one player\u2019s card:</p><div class="grid">${o.map(id=>pb('seerP',id,nameOf(id))).join('')}</div><div class="row" style="margin-top:10px"><button data-act="seerMode">Look at two center cards instead</button></div>`;
+  }
+  if(r==='robber'&&!a)act=`<p>Rob a player? You\u2019ll take their card and see what it is.</p><div class="grid">${o.map(id=>pb('rob',id,nameOf(id))).join('')}</div><div class="row" style="margin-top:10px"><button data-act="norob">Don\u2019t rob anyone</button></div>`;
+  if(r==='troublemaker'&&!a)act=`<p>Pick two other players to swap. You won\u2019t see their cards.</p><div class="grid">${o.map(id=>pb('tm',id,nameOf(id),ui.tm.includes(id))).join('')}</div><div class="row" style="margin-top:10px"><button class="pri" data-act="tmGo" ${ui.tm.length===2?'':'disabled'}>Swap them</button><button data-act="tmNo">Don\u2019t swap</button></div>`;
+  if(r==='drunk'&&!a)act=`<p>Pick a center card to swap with yours. You won\u2019t see your new card.</p><div class="stack3">${[0,1,2].map(i=>`<button data-act="drink" data-i="${i}">Center ${i+1}</button>`).join('')}</div>`;
+ }
+ const canDone=!(r==='drunk'&&!a);
+ return`<h1>Night falls</h1><p class="mute">Keep your screen to yourself.</p>
+ ${hold(r,'The card you were dealt')}
+ <div class="panel"><h2>Your night</h2>${nightInfo(d,me.pid,a,null)}${act}
+ ${done?`<p class="status">You\u2019re done. Waiting for the others to finish…</p>`:`<button class="pri" data-act="done" ${canDone?'':'disabled'} style="width:100%;margin-top:14px">I\u2019m done</button>`}
+ ${waitDots(d,id=>{const q=pl(id);return !q||(cur(q)&&q.done)})}</div>
+ ${foot()}`;
+}
+function vDay(){
+ const d=dealOf(),F=dec(game.final);if(!d)return vConnecting();
+ const p=mine(),a=cur(p)?p.action:null,inGame=d.order.includes(me.pid);
+ return`<h1>Dawn breaks</h1><p>Put your phones down and talk. Who are the Werewolves?</p>
+ <div class="big" id="timer" aria-live="off">--:--</div>
+ ${isHost()?`<div class="row" style="justify-content:center"><button class="pri" data-act="voteNow">Start the vote now</button><button data-act="more">+1 minute</button></div>`:''}
+ ${inGame?`<div class="panel"><h2>What you know</h2>${hold(d.start[me.pid],'The card you were dealt')}${nightInfo(d,me.pid,a,F)}</div>`:''}
+ <div class="panel"><h2>Cards in this game</h2><p>${deckChips(game.roles)}</p><p class="mute">${d.order.length} of these are in front of players and 3 are in the center. Night order: ${WAKE.filter(r=>game.roles.includes(r)).map(r=>ROLES[r].n).join(', ')}.</p></div>
+ ${foot()}`;
+}
+function vVote(){
+ const d=dealOf();if(!d)return vConnecting();
+ if(!d.order.includes(me.pid))return vSpectate('vote');
+ const p=mine(),v=cur(p)?p.vote:null;
+ return`<h1>Point your finger</h1><p>Vote for the player you want to eliminate. You can change your vote until everyone has voted.</p>
+ <div class="grid">${others(d).map(id=>`<button class="${v===id?'sel':''}" data-act="vote" data-p="${esc(id)}">${esc(nameOf(id))}</button>`).join('')}</div>
+ ${waitDots(d,id=>{const q=pl(id);return !q||(cur(q)&&q.vote)})}
+ ${foot()}`;
+}
+function logLines(d,F){
+ const A=F.acts||{},L=[],by=r=>d.order.filter(id=>d.start[id]===r),nm=id=>`<strong>${esc(nameOf(id))}</strong>`;
+ by('werewolf').forEach(id=>{const a=A[id];if(a?.peek!=null)L.push(`${nm(id)} (Werewolf, alone) looked at ${cn(a.peek)}: ${chip(d.center[a.peek])}`)});
+ if(by('werewolf').length)L.push(`The Werewolves were ${by('werewolf').map(nm).join(' and ')}.`);
+ by('minion').forEach(id=>L.push(`${nm(id)} was the Minion.`));
+ if(by('mason').length)L.push(`Masons: ${by('mason').map(nm).join(' and ')}.`);
+ by('seer').forEach(id=>{const a=A[id];if(a?.player)L.push(`${nm(id)} (Seer) looked at ${nm(a.player)}\u2019s card: ${chip(d.start[a.player])}`);else if(a?.center)L.push(`${nm(id)} (Seer) looked at center cards ${a.center[0]+1} and ${a.center[1]+1}.`);else L.push(`${nm(id)} (Seer) didn\u2019t look at anything.`)});
+ by('robber').forEach(id=>{const a=A[id];L.push(a?.target?`${nm(id)} (Robber) took ${nm(a.target)}\u2019s card and became the ${chip(d.start[a.target])}`:`${nm(id)} (Robber) didn\u2019t rob anyone.`)});
+ by('troublemaker').forEach(id=>{const a=A[id];L.push(a?.a?`${nm(id)} (Troublemaker) swapped ${nm(a.a)} and ${nm(a.b)}.`:`${nm(id)} (Troublemaker) didn\u2019t swap anyone.`)});
+ by('drunk').forEach(id=>{const a=A[id];if(a?.center!=null)L.push(`${nm(id)} (Drunk) swapped with ${cn(a.center)} and became the ${chip(d.center[a.center])}`)});
+ by('insomniac').forEach(id=>L.push(`${nm(id)} (Insomniac) woke up as the ${chip(F.players[id])}`));
+ return L;
+}
+function vResults(){
+ const R=game.results;if(!R)return vConnecting();
+ const {deal:d,final:F,t}=R,fr=F.players;
+ const heads=[];if(t.village)heads.push('The village wins');if(t.wolf)heads.push('The Werewolves win');if(t.tanner)heads.push('The Tanner wins');
+ const head=heads.length?heads.join(' and '):'Nobody wins';
+ const youIn=d.order.includes(me.pid),youWon=t.winners.includes(me.pid);
+ const deadTxt=t.dead.length?t.dead.map(id=>`<strong>${esc(nameOf(id))}</strong> (${ROLES[fr[id]].n})${t.shot[id]?' \u2014 shot by the Hunter':''}`).join(', '):'Nobody';
+ const rows=[...d.order].sort((a,b)=>(t.cnt[b]||0)-(t.cnt[a]||0)).map(id=>`<tr><td data-l="Player">${esc(nameOf(id))}${id===me.pid?' <span class="mute">(you)</span>':''}</td><td data-l="Dealt">${chip(d.start[id])}</td><td data-l="Ended as">${chip(fr[id])}</td><td data-l="Voted for">${t.votes[id]?esc(nameOf(t.votes[id])):'\u2014'}</td><td data-l="Result">${t.dead.includes(id)?'<span class="tag r">Died</span> ':''}${t.winners.includes(id)?'<span class="tag g">Won</span>':''}</td></tr>`).join('');
+ return`<h1>${head}</h1>
+ ${youIn?`<p style="font-size:20px"><strong>${youWon?'You won.':'You lost.'}</strong> You ended the night as the ${chip(fr[me.pid])}</p>`:''}
+ <div class="panel"><p><strong>Died:</strong> ${deadTxt}</p>${t.noWolves?'<p class="mute">No player ended the night as a Werewolf.</p>':''}</div>
+ <div class="panel"><h2>Every card</h2><table class="stack"><thead><tr><th>Player</th><th>Dealt</th><th>Ended as</th><th>Voted for</th><th>Result</th></tr></thead><tbody>${rows}</tbody></table>
+ <p style="margin-top:12px"><strong>Center cards:</strong> ${d.center.map((r,i)=>`${i+1}: ${chip(F.center[i])}${F.center[i]!==r?` <span class="mute">(was ${ROLES[r].n})</span>`:''}`).join(' &nbsp; ')}</p></div>
+ <div class="panel"><h2>What happened in the night</h2><ol class="log">${logLines(d,F).map(l=>`<li>${l}</li>`).join('')}</ol></div>
+ ${isHost()?'<button class="pri" data-act="again" style="width:100%;font-size:18px">Back to the lobby for another round</button>':'<p class="status">The host can start another round.</p>'}
+ ${foot()}`;
+}
+function vSpectate(ph){return`<h1>A round is underway</h1><p>You joined partway through. You\u2019ll be dealt in when the next round starts.</p><p class="mute">Current phase: ${esc(ph)}</p>${foot()}`}
+function foot(){
+ const h=game&&pl(game.hostId);
+ return`<div class="foot">${!isHost()&&game?`Host: ${esc(h?.name||nameOf(game.hostId))}. ${!h?'The host has left. ':''}<br><button class="sm" data-act="takeHost">Take over as host</button> `:''}<button class="sm" data-act="leave">Leave game</button></div>`;
+}
+
+let lastHtml='';
+function render(force){
+ const app=$('#app');
+ let html;
+ if(!store)html=me.code||!ui.home?vConnecting():vHome();
+ else if(ui.home||!me.code)html=vHome();
+ else if(!game||!gotPlayers)html=vConnecting();
+ else html=({lobby:vLobby,night:vNight,day:vDay,vote:vVote,results:vResults})[game.phase]?.()||vConnecting();
+ if(html!==lastHtml||force){
+  const keep=document.activeElement?.id;
+  app.innerHTML=html;lastHtml=html;
+  if(keep&&document.getElementById(keep))document.getElementById(keep).focus();
+ }
+ $('#chip').innerHTML=me.code&&game?`<span class="codechip">${esc(game.code)}</span>`:'';
+ tickTimer();
+}
+function tickTimer(){
+ const t=$('#timer');if(!t||!game?.dayStart)return;
+ const s=Math.max(0,Math.ceil((game.dayStart+game.dayLen*1000-Date.now())/1000));
+ t.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+}
+setInterval(()=>{if(game){if(game.phase==='day')hostTick();tickTimer()}},500);
+
+/* ---------- events ---------- */
+const CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ';
+async function create(){
+ const nm=$('#nm').value.trim();if(!nm){msg('Type your name first.');return}
+ me.name=nm;saveMe();
+ msg('Creating…');
+ try{
+  let code='';
+  for(let i=0;i<6;i++){code=rid(4,CODE_ABC);const ex=await store.getGame(code);if(!ex||Date.now()-(ex.created||0)>6*3600e3)break}
+  const g={code,v:1,hostId:me.pid,phase:'lobby',round:0,roles:PRESETS[3],custom:false,dayLen:300,created:Date.now()};
+  await store.setGame(code,g);
+  me.code=code;saveMe();enter();render();
+ }catch(e){onErr(e);msg('Couldn\u2019t create a game.')}
+}
+async function join(){
+ const nm=$('#nm').value.trim(),code=$('#cd').value.trim().toUpperCase();
+ if(!nm){msg('Type your name first.');return}
+ if(!/^[A-Z]{4}$/.test(code)){msg('Game codes are 4 letters.');return}
+ me.name=nm;saveMe();msg('Joining…');
+ try{const g=await store.getGame(code);if(!g){msg('No game found with code '+code+'.');return}
+  me.code=code;saveMe();enter();render();
+ }catch(e){onErr(e);msg('Couldn\u2019t join.')}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+ const k=b.dataset.act,pid=b.dataset.p,r=b.dataset.r,i=b.dataset.i;
+ if(!store&&k!=='leave')return;
+ const roles=game?[...game.roles]:[];
+ switch(k){
+  case'create':create();break;
+  case'join':join();break;
+  case'add':roles.push(r);roles.sort((x,y)=>ORDER.indexOf(x)-ORDER.indexOf(y));writeGame({roles,custom:true});break;
+  case'rm':roles.splice(roles.lastIndexOf(r),1);writeGame({roles,custom:true});break;
+  case'preset':writeGame({roles:PRESETS[players.length],custom:false});break;
+  case'dl':writeGame({dayLen:Math.min(600,Math.max(60,game.dayLen+ +b.dataset.d))});break;
+  case'kick':W(()=>store.setPlayer(me.code,pid,null));players=players.filter(p=>p.pid!==pid);render();break;
+  case'start':startGame();break;
+  case'peek':writeMe({action:{peek:+i}});break;
+  case'seerMode':ui.seer='c';render();break;
+  case'seerBack':ui.seer=null;render();break;
+  case'seerP':writeMe({action:{player:pid}});break;
+  case'seerC':writeMe({action:{center:[+i[0],+i[1]]}});break;
+  case'rob':writeMe({action:{target:pid}});break;
+  case'norob':writeMe({action:{skip:true}});break;
+  case'tm':ui.tm=ui.tm.includes(pid)?ui.tm.filter(x=>x!==pid):[...ui.tm,pid].slice(-2);render();break;
+  case'tmGo':if(ui.tm.length===2)writeMe({action:{a:ui.tm[0],b:ui.tm[1]}});break;
+  case'tmNo':writeMe({action:{skip:true}});break;
+  case'drink':writeMe({action:{center:+i}});break;
+  case'done':writeMe({done:true});break;
+  case'voteNow':writeGame({phase:'vote'});break;
+  case'more':writeGame({dayLen:game.dayLen+60});break;
+  case'vote':writeMe({vote:pid});break;
+  case'again':writeGame({phase:'lobby',deal:null,final:null,results:null,dayStart:null});break;
+  case'takeHost':writeGame({hostId:me.pid});break;
+  case'leave':if(store&&me.code){const c=me.code;W(()=>store.setPlayer(c,me.pid,null))}leaveLocal('');break;
+ }
+});
+document.addEventListener('input',e=>{if(e.target.id==='nm'){me.name=e.target.value.trim().slice(0,20);saveMe()}});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&e.target.id==='cd')join();
+ if(e.key==='Enter'&&e.target.id==='nm')(($('#cd')?.value||'').trim()?join:create)();
+ if((e.key===' '||e.key==='Enter')&&e.target.matches?.('[data-hold]')){e.preventDefault();e.target.classList.add('show')}
+});
+document.addEventListener('keyup',e=>{if(e.target.matches?.('[data-hold]'))e.target.classList.remove('show')});
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-hold]');if(h){h.classList.add('show');try{h.setPointerCapture(e.pointerId)}catch(_){}}});
+for(const ev of['pointerup','pointercancel','lostpointercapture'])document.addEventListener(ev,()=>document.querySelectorAll('[data-hold].show').forEach(h=>h.classList.remove('show')));
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-hold]'))e.preventDefault()});
+
+/* ---------- boot ---------- */
+async function connect(){
+ if(window.claude?.use){
+  const slow=setTimeout(()=>{storeState='slow';render(true)},10000);
+  let db=null;try{db=await window.claude.use('db')}catch(e){}
+  clearTimeout(slow);
+  if(!db){storeState='none';render(true);return}
+  store=dbStore(db);
+ }else store=serverStore();
+ storeState='ok';
+ if(me.code)enter();
+ render(true);
+ try{const wl=await navigator.wakeLock?.request('screen');document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')navigator.wakeLock?.request('screen').catch(()=>{})})}catch(e){}
+}
+function start(data){
+ try{Object.assign(me,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
+ if(data&&data.pid)Object.assign(me,data);
+ if(!me.pid)me.pid=rid(12);
+ ui.home=!me.code;
+ saveMe();
+ window.claude?.hot?.snapshot?.(()=>({pid:me.pid,name:me.name,code:me.code}));
+ render(true);
+ connect();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
